@@ -33,21 +33,13 @@ FILES_TO_KEEP = {
 
 
 APPS: dict[str, App] = {
-    "youtube": App(
-        key="youtube",
-        name="YouTube",
-        apkmirror_url="https://www.apkmirror.com/apk/google-inc/youtube/",
-        slug="youtube",
-        package="com.google.android.youtube",
-        prefix="youtube",
-    ),
-    "music": App(
-        key="music",
-        name="YouTube-Music",
-        apkmirror_url="https://www.apkmirror.com/apk/google-inc/youtube-music/",
-        slug="youtube-music",
-        package="com.google.android.apps.youtube.music",
-        prefix="youtube-music",
+    "twitter": App(
+        key="twitter",
+        name="X",
+        apkmirror_url="https://www.apkmirror.com/apk/x-corp/twitter/",
+        slug="x",
+        package="com.twitter.android",
+        prefix="twitter",
     ),
 }
 
@@ -59,7 +51,7 @@ def get_latest_release(versions: list[Version]) -> Version | None:
 
 
 def get_latest_morphe_patches_version(
-    url="https://api.github.com/repos/MorpheApp/morphe-patches/releases"
+    url="https://api.github.com/repos/crimera/piko/releases",
 ):
     response = requests.get(url)
     releases_data = response.json()
@@ -132,8 +124,7 @@ def build_app(app: App, latest_version: Version) -> list[str]:
     os.rename("big_file.apks", bundle_name)
 
     return [
-        f"{app.prefix}-morphe-v{latest_version.version}.apk",
-        f"{app.prefix}-microg-morphe-v{latest_version.version}.apk",
+        f"{app.prefix}-xlite-v{latest_version.version}.apk",
         bundle_name,
     ]
 
@@ -156,7 +147,7 @@ def release(builds: list[tuple[App, Version]]):
 
     print("Downloading patches")
     morpheRelease = download_release_asset(
-        "MorpheApp/morphe-patches", "^patches.*mpp$", "bins", "patches.mpp", include_prereleases=True
+        "crimera/piko", "^patches.*mpp$", "bins", "patches.mpp", include_prereleases=True
     )
 
     files: list[str] = []
@@ -166,7 +157,7 @@ def release(builds: list[tuple[App, Version]]):
     built_from = "\n".join(f"- {app.name} {version.version}" for app, version in builds)
     message: str = f"""
 Changelogs:
-[morphe-{morpheRelease["tag_name"]}]({morpheRelease["html_url"]})
+[piko-{morpheRelease["tag_name"]}]({morpheRelease["html_url"]})
 
 Built from:
 {built_from}
@@ -190,20 +181,19 @@ def main():
     release(builds)
 
 
-def manual(youtube_version: str, music_version: str):
+def manual(twtr_version: str):
     builds: list[tuple[App, Version]] = []
 
     for app, version in (
-        (APPS["youtube"], youtube_version),
-        (APPS["music"], music_version),
+        (APPS["twitter"], twtr_version),
     ):
         if not version:
             continue
-        link = f'https://www.apkmirror.com/apk/google-inc/{app.slug}/{app.slug}-{version.replace(".", "-")}-release'
+        link = f'https://www.apkmirror.com/apk/x-corp/{app.slug}/{app.slug}-{version.replace(".", "-")}-release'
         builds.append((app, Version(link=link, version=version)))
 
     if not builds:
-        raise Exception("Provide at least one of --youtube / --music.")
+        raise Exception("Provide twitter.")
 
     release(builds)
 
@@ -212,12 +202,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description='Morphe APK')
     # 0 = auto; 1 = manual;
     parser.add_argument('--m', action="store", dest='mode', default=0)
-    parser.add_argument('--youtube', action="store", dest='youtube', default="")
-    parser.add_argument('--music', action="store", dest='music', default="")
+    parser.add_argument('--twitter', action="store", dest='twitter', default="")
 
     args = parser.parse_args()
 
     if not args.mode:  # auto
         main()
     else:  # manual
-        manual(args.youtube, args.music)
+        manual(args.twitter)

@@ -3,14 +3,10 @@ name: Release - manual
 on:
   workflow_dispatch:
     inputs:
-      youtube_version:
-        description: 'YouTube version (empty input skips patching)'
+      twtr_version:
+        description: 'Twitter version (empty input skips patching)'
         required: false
-        default: '21.44.539'
-      music_version:
-        description: 'YouTube Music version (empty input skips patching)'
-        required: false
-        default: '9.41.53'
+        default: '12.19.1-release.0'
 
 permissions:
   contents: write
@@ -40,11 +36,9 @@ jobs:
       - name: Build
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          YT_VERSION: ${{ inputs.youtube_version }}
-          YTM_VERSION: ${{ inputs.music_version }}
+          X_VERSION: ${{ inputs.twtr_version }}
         run: |
           mkdir -p bins
           args=()
-          if [ -n "$YT_VERSION" ]; then args+=(--youtube "$YT_VERSION"); fi
-          if [ -n "$YTM_VERSION" ]; then args+=(--music "$YTM_VERSION"); fi
+          if [ -n "$X_VERSION" ]; then args+=(--twitter "$X_VERSION"); fi
           uv run main.py --m 1 "${args[@]}"
