@@ -7,7 +7,6 @@ X_INCLUDES = [
     "Block update screen",
     "Bring back twitter",
     "Clear tracking params",
-    "Control video auto scroll",
     "Custom download folder",
     "Custom share menu",
     "Custom sharing domain",
